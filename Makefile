@@ -4,7 +4,8 @@ IMPL ?= reference/minicore
 .PHONY: test grade grade-local goldens zoo
 
 test:
-	@echo "no tests yet"
+	cd reference/mini-lang/tests && PYTHONPATH=.. $(PYTHON) -m unittest discover -s . -q
+	$(PYTHON) -m unittest discover -s reference/tests -q
 
 grade-local:
 	@echo "grader not built yet"
