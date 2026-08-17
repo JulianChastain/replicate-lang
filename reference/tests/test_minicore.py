@@ -106,3 +106,18 @@ class Cli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeepRecursion(unittest.TestCase):
+    """The evaluator keeps its own stack (PINNED.md, patch 1)."""
+
+    def test_non_tail_recursion_100k_deep(self):
+        src = "let rec sum : Int -> Int = /n -> if n == 0 then 0 else n + sum (n - 1) in sum 100000"
+        self.assertEqual(run(src), "5000050000")
+
+    def test_tail_loop(self):
+        src = (
+            "let rec loop : Int -> Int -> Int = /n -> /acc ->"
+            " if n == 0 then acc else loop (n - 1) (acc + n) in loop 100000 0"
+        )
+        self.assertEqual(run(src), "5000050000")
