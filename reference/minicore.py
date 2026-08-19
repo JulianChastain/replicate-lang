@@ -10,6 +10,7 @@ constructors other than True and False) as a ParseError.
 """
 import os
 import sys
+import threading
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mini-lang"))
 
@@ -136,5 +137,22 @@ def main(argv: list[str]) -> int:
     return 1 if line.split(":")[0] in ("ParseError", "TypeError", "RuntimeError") else 0
 
 
+def run_with_big_stack(fn, *args):
+    """Call fn on a thread with a deep stack. The lexer, parser and
+    typechecker recurse on the program's syntax, so deeply nested source
+    needs more than Python's default 1000 frames."""
+    # Mini-Core integers are unbounded, in literals and in output.
+    sys.set_int_max_str_digits(0)
+    sys.setrecursionlimit(1_000_000)
+    threading.stack_size(1 << 29)
+    result = []
+    thread = threading.Thread(target=lambda: result.append(fn(*args)))
+    thread.start()
+    thread.join()
+    if not result:
+        return 70  # fn raised; the thread already printed the traceback
+    return result[0]
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(run_with_big_stack(main, sys.argv[1:]))

@@ -19,10 +19,14 @@ class TypeCheckError(TypeError):
 
 
 @contextmanager
-def rule_frame(rule: str, description: str):
-    """Record that a failure inside this block happened while applying `rule`."""
+def rule_frame(rule: str, description):
+    """Record that a failure inside this block happened while applying `rule`.
+
+    `description` may be a function returning the string, so that the
+    common case, no failure, doesn't pay for printing the expression.
+    """
     try:
         yield
     except TypeCheckError as err:
-        err.trace.append((rule, description))
+        err.trace.append((rule, description() if callable(description) else description))
         raise

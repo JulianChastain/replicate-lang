@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from minicore import run  # noqa: E402
 
+sys.set_int_max_str_digits(0)
+
 
 def category(src: str) -> str:
     return run(src).split(":")[0]
@@ -121,3 +123,37 @@ class DeepRecursion(unittest.TestCase):
             " if n == 0 then acc else loop (n - 1) (acc + n) in loop 100000 0"
         )
         self.assertEqual(run(src), "5000050000")
+
+
+class LargeInputs(unittest.TestCase):
+    """PINNED.md, patch 2. These go through the CLI, which sets the limits."""
+
+    def run_cli(self, src: str) -> str:
+        with tempfile.NamedTemporaryFile("w", suffix=".mc", delete=False) as f:
+            f.write(src)
+        try:
+            out = subprocess.run(
+                [os.path.join(os.path.dirname(HERE), "minicore"), "run", f.name],
+                capture_output=True, text=True, timeout=30,
+            )
+            return out.stdout.strip()
+        finally:
+            os.unlink(f.name)
+
+    def test_huge_result(self):
+        src = "let rec pow : Int -> Int -> Int = /b -> /e -> if e == 0 then 1 else b * pow b (e - 1) in pow 2 20000"
+        self.assertEqual(self.run_cli(src), str(2**20000))
+
+    def test_huge_literal(self):
+        n = 10**5000 + 7
+        self.assertEqual(self.run_cli(f"{n} - 7"), str(10**5000))
+
+    def test_long_sum(self):
+        self.assertEqual(self.run_cli(" + ".join(["1"] * 3000)), "3000")
+
+    def test_deep_parentheses(self):
+        self.assertEqual(self.run_cli("(" * 1000 + "1" + ")" * 1000), "1")
+
+    def test_nested_ifs(self):
+        src = "if True then " * 1000 + "1" + " else 0" * 1000
+        self.assertEqual(self.run_cli(src), "1")

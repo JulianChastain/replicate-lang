@@ -20,3 +20,30 @@ of upstream.
    and tail calls run in constant space. It also dispatches on node class
    with `is` instead of `match`, which made it about 4x faster.
    Semantics are unchanged; the upstream test suite still passes.
+
+2. **Large inputs** (`../minicore.py`, `errors.py`, `type_checker.py`).
+   - Python refuses to convert integers over 4300 digits to or from
+     strings, so big literals and big results crashed. The CLI lifts the
+     limit with `sys.set_int_max_str_digits(0)`.
+   - The lexer, parser and typechecker recurse on the syntax tree. The CLI
+     runs on a thread with a 512 MB stack and a recursion limit of 10^6,
+     so 1000-deep nesting works.
+   - Typechecking was quadratic in program size: `check` printed the whole
+     expression it was checking into an error-trace string on every call,
+     failure or not. `rule_frame` now also takes a function that builds
+     the description, and the typechecker passes one, so the string is
+     only built when an error passes through. A 3000-term sum went from
+     14.5 s to 0.2 s.
+
+## Known limits (not fixed)
+
+- **Long curried lambdas typecheck in roughly cubic time.** The ordered
+  context is a tuple searched linearly (`Context.solution`, `_index`), and
+  an n-argument unannotated lambda puts O(n) existentials in it, each
+  solved and applied over and over. Applying a 50-argument lambda takes
+  0.9 s; 100 arguments take 8 s. Fixing this means indexing the context,
+  a bigger change than the eval needs, so test programs stay well under
+  it (the generator nests at most a handful of lambdas).
+- **Tail loops cost about 7.5 us per iteration**, so a 10^6-iteration
+  loop takes about 7.5 s, over the grader's 5 s cap. Resource tests
+  stay at 300,000 iterations or fewer.

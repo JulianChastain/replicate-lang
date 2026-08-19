@@ -250,7 +250,7 @@ def synth(ctx: Context, expr: Expr) -> tuple[Type, Context]:
             # the caller can see what they were solved to; typecheck()
             # generalizes whatever is still unsolved at the very end.
             a, b = Exists(fresh("a")), Exists(fresh("b"))
-            with rule_frame("→I⇒", f"inferring the type of {show_expr(expr)}"):
+            with rule_frame("→I⇒", lambda: f"inferring the type of {show_expr(expr)}"):
                 ctx = ctx.extend(CExists(a.name), CExists(b.name), CVar(param, a))
                 delta = check(ctx, body, b).drop(CVar(param, a))
             return FunType(a, b), delta
@@ -275,7 +275,9 @@ def synth(ctx: Context, expr: Expr) -> tuple[Type, Context]:
 
 def check(ctx: Context, expr: Expr, expected_type: Type) -> Context:
     """Γ ⊢ e ⇐ A ⊣ Δ"""
-    judgment = f"checking {show_expr(expr)} against {show_type(ctx.apply(expected_type))}"
+    def judgment(expr=expr, ctx=ctx, expected_type=expected_type):
+        return f"checking {show_expr(expr)} against {show_type(ctx.apply(expected_type))}"
+
     match expr, expected_type:
         case IntLit(_), IntType():
             # 1I
@@ -330,7 +332,9 @@ def _check_match(ctx: Context, expr: Match, expected_type: Type) -> Context:
                     "PVar", f"{name} is bound twice in {show_pattern(pattern)}"
                 )
         marker = fresh("m")
-        branch = f"checking the branch {show_pattern(pattern)} -> {show_expr(body)}"
+        def branch(pattern=pattern, body=body):
+            return f"checking the branch {show_pattern(pattern)} -> {show_expr(body)}"
+
         with rule_frame("Match", branch):
             ctx = ctx.extend(CMarker(marker))
             ctx = check_pattern(ctx, pattern, ctx.apply(t))
@@ -355,7 +359,7 @@ def app_synth(ctx: Context, fn_type: Type, arg: Expr) -> tuple[Type, Context]:
             # →App
             with rule_frame(
                 "→App",
-                f"applying a function of type {show_type(fn_type)} to {show_expr(arg)}",
+                lambda: f"applying a function of type {show_type(fn_type)} to {show_expr(arg)}",
             ):
                 return result, check(ctx, arg, param)
     raise TypeCheckError(
