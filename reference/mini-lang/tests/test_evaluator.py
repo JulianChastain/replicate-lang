@@ -58,3 +58,36 @@ class TestIntegration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDivision(unittest.TestCase):
+    """`//` and `%` round toward negative infinity (added in replicate-lang)."""
+
+    def run_int(self, src):
+        from program import Session
+        session = Session.with_prelude()
+        from parser import Parser
+        from lexer import lex
+        expr = Parser(lex(src))()
+        return session.evaluate(expr).value
+
+    def test_floor_semantics(self):
+        cases = {"7 // 2": 3, "0 - 7 // 2": -3, "(0 - 7) // 2": -4, "7 // (0 - 2)": -4,
+                 "7 % 2": 1, "(0 - 7) % 2": 1, "7 % (0 - 2)": -1, "(0 - 7) % (0 - 2)": -1}
+        for src, want in cases.items():
+            with self.subTest(src=src):
+                self.assertEqual(self.run_int(src), want)
+
+    def test_precedence_matches_star(self):
+        self.assertEqual(self.run_int("1 + 7 // 2 * 3"), 10)
+        self.assertEqual(self.run_int("2 * 7 % 4"), 2)
+
+    def test_division_by_zero(self):
+        from evaluator import DivisionByZero
+        for src in ("1 // 0", "1 % 0", "1 // (2 - 2)"):
+            with self.subTest(src=src):
+                with self.assertRaises(DivisionByZero):
+                    self.run_int(src)
+
+    def test_lambda_still_lexes(self):
+        self.assertEqual(self.run_int("(/x -> x // 2) 9"), 4)

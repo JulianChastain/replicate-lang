@@ -55,6 +55,7 @@ Expressions:
     /x -> x                          lambda (the body extends as far right as possible)
     f x y                            application, left-associative
     1 + 2 * 3 - 4,  a == b,  a < b   integer arithmetic and comparison (== and < give Bool)
+    7 // 2,  7 % 2                   floor division and modulo; dividing by 0 is a runtime error
     (e : A)                          type annotation
     let x = e1 in e2                 monomorphic let
     let x : A = e1 in e2             annotated let, polymorphic if A is
@@ -143,7 +144,7 @@ Every rule of the paper's algorithmic system, and every rule added for data, nam
 | Let⇒ | let, synthesizing; removes only the x : A entry afterwards | `type_checker.synth` |
 | Let⇐ | let, checking the body against the expected type | `type_checker.check` |
 | LetRec | e₁ ⇐ A with f : A already in scope; the annotation is required | `type_checker._let_binding` |
-| BinOp | `+ - *` on Int; `== <` give Bool | `type_checker.synth` |
+| BinOp | `+ - * // %` on Int; `== <` give Bool | `type_checker.synth` |
 | Match⇐ | each branch between a marker ▶ and a drop back to it | `type_checker._check_match` |
 | Match⇒ | a fresh β̂ for the result, then Match⇐ | `type_checker.synth` |
 | PVar | x ⇐ A extends Γ with x : A, polymorphic or not | `patterns.check_pattern` |

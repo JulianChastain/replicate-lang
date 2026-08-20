@@ -42,6 +42,10 @@ class MatchError(RuntimeError):
     """No branch of a match fit the value."""
 
 
+class DivisionByZero(RuntimeError):
+    """`n // 0` or `n % 0`."""
+
+
 def match_pattern(p: Pattern, v: Value, bindings: dict[str, Value]) -> bool:
     """Whether `v` fits `p`, adding the pattern's variables to `bindings`."""
     match p:
@@ -226,7 +230,15 @@ _OPS = {
     "*": lambda l, r: l * r,
     "==": lambda l, r: _TRUE if l == r else _FALSE,
     "<": lambda l, r: _TRUE if l < r else _FALSE,
+    "//": lambda l, r: l // r if r else _divide_by_zero(l, "//"),
+    "%": lambda l, r: l % r if r else _divide_by_zero(l, "%"),
 }
+
+
+def _divide_by_zero(l: int, op: str):
+    # Python's // and % already round toward negative infinity, as
+    # minilang's do: -7 // 2 is -4 and -7 % 2 is 1.
+    raise DivisionByZero(f"{l} {op} 0: division by zero")
 
 
 def _binop(op: str, l: Value, r: Value) -> Value:

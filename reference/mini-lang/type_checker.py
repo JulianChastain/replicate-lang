@@ -57,7 +57,7 @@ def show_expr(expr: Expr, prec: int = 0) -> str:
     """Print an expression in surface syntax with minimal parentheses.
 
     Precedence, loosest first: lambda, let, match and if (0), `==` and `<`
-    (1), `+` and `-` (2), `*` (3), application (4), atom (5).
+    (1), `+` and `-` (2), `*`, `//` and `%` (3), application (4), atom (5).
     """
     match expr:
         case App() if (items := _tuple_items(expr)) is not None:
@@ -125,7 +125,7 @@ def _list_items(expr: Expr) -> list[Expr] | None:
     return items if items and expr == Con("Nil") else None
 
 
-_BINOP_PRECEDENCE = {"==": 1, "<": 1, "+": 2, "-": 2, "*": 3}
+_BINOP_PRECEDENCE = {"==": 1, "<": 1, "+": 2, "-": 2, "*": 3, "//": 3, "%": 3}
 
 
 def _ends_with_match(expr: Expr) -> bool:
@@ -231,7 +231,7 @@ def synth(ctx: Context, expr: Expr) -> tuple[Type, Context]:
             # Integer operators. Comparisons return the declared type Bool.
             ctx = check(ctx, lhs, StaticInt)
             ctx = check(ctx, rhs, StaticInt)
-            if op in ("+", "-", "*"):
+            if op in ("+", "-", "*", "//", "%"):
                 return StaticInt, ctx
             if "Bool" not in ctx.table.types:
                 raise TypeCheckError(

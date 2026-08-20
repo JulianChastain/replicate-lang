@@ -34,6 +34,14 @@ of upstream.
      the description, and the typechecker passes one, so the string is
      only built when an error passes through. A 3000-term sum went from
      14.5 s to 0.2 s.
+3. **`//` and `%`** (`lexer.py`, `parser.py`, `type_checker.py`,
+   `evaluator.py`). Upstream had only `+ - * == <`, so no well-typed
+   Mini-Core program could fail at run time and the `RuntimeError`
+   category would have been empty. Both are `Int -> Int -> Int`, at the
+   precedence of `*`, rounding toward negative infinity (Python's
+   semantics). Dividing by zero raises `DivisionByZero`, a
+   `RuntimeError`. The operator is `//` because `/` already starts a
+   lambda.
 
 ## Known limits (not fixed)
 

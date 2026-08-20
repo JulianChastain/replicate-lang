@@ -15,6 +15,8 @@ class TokenType(Enum):
     PLUS = auto()
     MINUS = auto()
     STAR = auto()
+    SLASHSLASH = auto()  # `//`, floor division
+    PERCENT = auto()  # `%`, floor modulo
     EQEQ = auto()
     LT = auto()
     COLON = auto()
@@ -73,8 +75,13 @@ def lex(text: str) -> list[Token]:
                     tokens.append(Token(TokenType.LBRACKET, char))
                 case "]":
                     tokens.append(Token(TokenType.RBRACKET, char))
+                case "/" if text[idx + 1 : idx + 2] == "/":
+                    next(t)
+                    tokens.append(Token(TokenType.SLASHSLASH, "//"))
                 case "/":
                     tokens.append(Token(TokenType.LAMBDA, char))
+                case "%":
+                    tokens.append(Token(TokenType.PERCENT, char))
                 case "+":
                     tokens.append(Token(TokenType.PLUS, "+"))
                 case "*":

@@ -157,3 +157,21 @@ class LargeInputs(unittest.TestCase):
     def test_nested_ifs(self):
         src = "if True then " * 1000 + "1" + " else 0" * 1000
         self.assertEqual(self.run_cli(src), "1")
+
+
+class Division(unittest.TestCase):
+    """PINNED.md, patch 3."""
+
+    def test_floor_division(self):
+        self.assertEqual(run("(0 - 7) // 2"), "-4")
+        self.assertEqual(run("(0 - 7) % 2"), "1")
+
+    def test_division_by_zero_is_a_runtime_error(self):
+        self.assertEqual(category("1 // 0"), "RuntimeError")
+        self.assertEqual(category("let f = /x -> 10 % x in f 0"), "RuntimeError")
+
+    def test_type_error_beats_runtime_error(self):
+        self.assertEqual(category("if 1 // 0 == 0 then 1 else True"), "TypeError")
+
+    def test_dead_division_is_fine(self):
+        self.assertEqual(run("if False then 1 // 0 else 2"), "2")

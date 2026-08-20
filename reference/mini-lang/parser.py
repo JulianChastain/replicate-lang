@@ -16,7 +16,7 @@ from lexer import Token, TokenType
 # IF := 'if' EXPR 'then' EXPR 'else' EXPR       (a match on True/False)
 # CMP := ADD (('==' | '<') ADD)?
 # ADD := MUL (('+' | '-') MUL)*
-# MUL := APP ('*' APP)*
+# MUL := APP (('*' | '//' | '%') APP)*
 # ATOM := IDENT | UIDENT | INT | '(' EXPR (':' TYPE)? ')' | '(' EXPR (',' EXPR)+ ')'
 #       | '[' (EXPR (',' EXPR)*)? ']'                  (Cons and Nil)
 # APP := atom atom*
@@ -96,7 +96,7 @@ class IntLit:
     value: int
 
 
-# lhs op rhs, for op in + - * == <
+# lhs op rhs, for op in + - * // % == <
 @dataclass(frozen=True)
 class BinOp:
     op: str
@@ -349,9 +349,10 @@ class Parser:
 
     def parse_mul(self):
         lhs = self.parse_app()
-        while self.peek().type == TokenType.STAR:
+        while self.peek().type in (TokenType.STAR, TokenType.SLASHSLASH, TokenType.PERCENT):
+            op = self.peek().value
             self.incr()
-            lhs = BinOp("*", lhs, self.parse_app())
+            lhs = BinOp(op, lhs, self.parse_app())
         return lhs
 
     def parse_app(self):
