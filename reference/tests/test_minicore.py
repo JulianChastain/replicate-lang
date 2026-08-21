@@ -62,6 +62,14 @@ class Gate(unittest.TestCase):
     def test_let_rec_needs_annotation(self):
         self.assertEqual(category("let rec f = /x -> x in f"), "ParseError")
 
+    def test_let_rec_binds_a_lambda(self):
+        for src in ["let rec x : Int = x + 1 in x", "let rec f : Int -> Int = f in f 1",
+                    "let rec f : Int = 3 in f",
+                    "let rec f : Int -> Int = (/x -> x : Int -> Int) in f 1"]:
+            with self.subTest(src=src):
+                self.assertEqual(category(src), "ParseError")
+        self.assertEqual(run("let rec f : Int -> Int = (/x -> x) in f 1"), "1")
+
     def test_comparisons_do_not_chain(self):
         self.assertEqual(category("1 < 2 < 3"), "ParseError")
 

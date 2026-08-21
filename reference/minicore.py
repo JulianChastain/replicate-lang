@@ -70,9 +70,14 @@ def _gate_expr(e):
             case Anno(inner, t):
                 _gate_type(t)
                 stack.append(inner)
-            case Let(_, t, value, body, _):
+            case Let(name, t, value, body, rec):
                 if t is not None:
                     _gate_type(t)
+                # mini-lang evaluates a recursive value before binding its
+                # name, so `let rec x : Int = x + 1` would crash it. Mini-Core
+                # allows only lambdas there.
+                if rec and not isinstance(value, Lam):
+                    raise ParseError(f"let rec {name} must bind a lambda")
                 stack += [value, body]
             # `if` is the only match the parser can produce once the
             # `match` token is gone.
