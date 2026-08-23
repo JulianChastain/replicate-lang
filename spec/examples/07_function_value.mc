@@ -1,0 +1,2 @@
+let compose = /f -> /g -> /x -> f (g x) in
+compose (/x -> x + 1) (/x -> x * 2)
