@@ -1,7 +1,7 @@
 PYTHON ?= python3
 IMPL ?= reference/minicore
 
-.PHONY: test check-spec grade grade-local goldens zoo
+.PHONY: test check-spec check-goldens grade grade-local goldens zoo
 
 test:
 	cd reference/mini-lang/tests && PYTHONPATH=.. $(PYTHON) -m unittest discover -s . -q
@@ -18,8 +18,13 @@ grade-local:
 grade:
 	@echo "grader not built yet"
 
+# Recompute expected outputs with the reference (and check them against
+# the suite's hand-written expectations).
 goldens:
-	@echo "no suites yet"
+	$(PYTHON) grader/goldens.py
+
+check-goldens:
+	$(PYTHON) grader/goldens.py --check
 
 zoo:
 	@echo "no cheaters yet"

@@ -1,0 +1,36 @@
+=== rec_result_mismatch
+-- expect: TypeError
+let rec f : Int -> Int = /n -> n < 0 in f 1
+=== rec_param_mismatch
+-- expect: TypeError
+let rec f : Bool -> Int = /b -> b + 1 in 0
+=== rec_call_wrong_arg
+-- expect: TypeError
+let rec f : Int -> Int = /n -> if n == 0 then 0 else f (n == 1) in f 3
+=== rec_annotation_not_function
+-- expect: ParseError
+let rec f : Int = 3 in f
+=== rec_value_not_lambda
+-- expect: ParseError
+let rec x : Int -> Int = x in x 1
+=== rec_annotated_lambda_rhs
+-- expect: ParseError
+let rec f : Int -> Int = (/n -> n : Int -> Int) in f 1
+=== rec_missing_annotation
+-- expect: ParseError
+let rec f = /n -> n in f 1
+=== rec_type_has_too_few_arrows
+-- expect: TypeError
+let rec f : Int -> Int = /a -> /b -> a + b in f 1
+=== rec_type_has_too_many_arrows
+-- expect: TypeError
+let rec f : Int -> Int -> Int = /a -> a in f 1 2
+=== rec_used_at_wrong_type
+-- expect: TypeError
+let rec f : Int -> Int = /n -> n in f True
+=== rec_body_uses_correctly
+-- expect: 10
+let rec f : Int -> Bool -> Int = /n -> /b -> if b then n else f (n * 10) True in f 1 False
+=== rec_higher_order_mismatch
+-- expect: TypeError
+let rec ap : (Int -> Int) -> Int = /g -> g 1 in ap (/b -> if b then 1 else 0)

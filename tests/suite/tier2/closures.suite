@@ -1,0 +1,44 @@
+=== capture_let
+-- expect: 15
+let k = 5 in let f = /x -> x + k in f 10
+=== capture_survives_shadow
+-- expect: 11
+let k = 10 in let f = /x -> x + k in let k = 20 in f 1
+=== capture_param
+-- expect: 8
+let make = /n -> /x -> x + n in let add3 = make 3 in add3 5
+=== two_closures_independent
+-- expect: 1009
+let make = /n -> /x -> x + n in let a = make 1 in let b = make 1000 in a 8 + b 0
+=== closure_over_closure
+-- expect: 12
+let k = 2 in let f = /x -> x * k in let g = /y -> f y + k in g 5
+=== counter_style
+-- expect: 6
+let add = /a -> /b -> a + b in let inc = add 1 in inc (inc (inc 3))
+=== closure_captures_function
+-- expect: 49
+let sq = /x -> x * x in let twice_sq = /x -> sq (sq x) in let sq = /x -> 0 in sq 1 + twice_sq (0 - 7) // 49
+=== closure_in_rec
+-- expect: 27
+let base = 3 in
+let rec pow : Int -> Int = /n -> if n == 0 then 1 else base * pow (n - 1) in
+let base = 10 in pow 3
+=== returned_closure_called_later
+-- expect: 100
+let mk = /a -> /b -> /c -> a * b * c in let f = mk 2 in let g = f 5 in g 10
+=== compose
+-- expect: 21
+let compose = /f -> /g -> /x -> f (g x) in compose (/x -> x + 1) (/x -> x * 2) 10
+=== compose_order
+-- expect: 22
+let compose = /f -> /g -> /x -> f (g x) in compose (/x -> x * 2) (/x -> x + 1) 10
+=== closure_bool
+-- expect: True
+let limit = 10 in let small = /x -> x < limit in small 3
+=== closure_env_not_dynamic
+-- expect: 1
+let x = 1 in let f = /y -> x in (/x -> f 0) 2
+=== deep_capture
+-- expect: 10
+let a = 1 in let b = 2 in let c = 3 in let d = 4 in (/u -> a + b + c + d) 0

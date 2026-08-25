@@ -1,0 +1,105 @@
+=== empty_program
+-- expect: ParseError
+=== only_comment
+-- expect: ParseError
+-- nothing here
+=== unclosed_paren
+-- expect: ParseError
+(1 + 2
+=== extra_close_paren
+-- expect: ParseError
+1 + 2)
+=== dangling_operator
+-- expect: ParseError
+1 +
+=== unary_minus
+-- expect: ParseError
+-5
+=== chained_comparison
+-- expect: ParseError
+1 < 2 < 3
+=== chained_equality
+-- expect: ParseError
+1 == 1 == True
+=== greater_than
+-- expect: ParseError
+2 > 1
+=== less_equal
+-- expect: ParseError
+1 <= 2
+=== single_equals
+-- expect: ParseError
+1 = 1
+=== let_without_in
+-- expect: ParseError
+let x = 1
+=== let_missing_equals
+-- expect: ParseError
+let x 1 in x
+=== if_without_else
+-- expect: ParseError
+if True then 1
+=== lambda_missing_arrow
+-- expect: ParseError
+/x x
+=== lambda_as_argument
+-- expect: ParseError
+(/f -> f 1) /x -> x
+=== if_as_operand
+-- expect: ParseError
+1 + if True then 1 else 2
+=== let_as_argument
+-- expect: ParseError
+(/x -> x) let y = 1 in y
+=== keyword_as_name
+-- expect: ParseError
+let then = 1 in then
+=== reserved_match
+-- expect: ParseError
+let match = 1 in match
+=== uppercase_variable
+-- expect: ParseError
+let X = 1 in X
+=== unknown_constructor
+-- expect: ParseError
+Some 1
+=== tuple
+-- expect: ParseError
+(1, 2)
+=== list
+-- expect: ParseError
+[1, 2, 3]
+=== match_expression
+-- expect: ParseError
+match 1 with | x -> x
+=== wildcard
+-- expect: ParseError
+(/_ -> 1) 2
+=== bad_character
+-- expect: ParseError
+1 + 2 ! 3
+=== ampersand
+-- expect: ParseError
+True && False
+=== non_ascii_in_comment
+-- expect: ParseError
+-- café
+1
+=== annotation_without_parens
+-- expect: ParseError
+let x = 1 : Int in x
+=== bad_type_name
+-- expect: ParseError
+let x : Integer = 1 in x
+=== type_variable
+-- expect: ParseError
+let f : a -> a = /x -> x in f 1
+=== forall_type
+-- expect: ParseError
+let f : forall a. a -> a = /x -> x in f 1
+=== trailing_garbage
+-- expect: ParseError
+1 2 )
+=== empty_parens
+-- expect: ParseError
+()

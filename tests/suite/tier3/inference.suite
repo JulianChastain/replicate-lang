@@ -1,0 +1,39 @@
+=== infer_param_from_plus
+-- expect: <function>
+/x -> x + 1
+=== infer_param_from_if
+-- expect: <function>
+/b -> if b then 1 else 2
+=== infer_from_use
+-- expect: 5
+let f = /x -> x in f 5
+=== infer_twice_same_type
+-- expect: 3
+let id = /x -> x in id 1 + id 2
+=== infer_function_param
+-- expect: True
+(/f -> f 1 == 1) (/x -> x)
+=== infer_unconstrained_ok
+-- expect: 42
+let k = /x -> /y -> x in k 42 (/z -> z)
+=== infer_unused_lambda
+-- expect: 1
+let unused = /f -> /x -> f (f x) in 1
+=== infer_bool_function
+-- expect: False
+let not = /b -> if b then False else True in not (not False)
+=== infer_through_let
+-- expect: 8
+let f = /x -> x * 2 in let g = f in g 4
+=== infer_compose
+-- expect: True
+let compose = /f -> /g -> /x -> f (g x) in compose (/n -> n < 3) (/n -> n - 5) 6
+=== infer_late_constraint
+-- expect: 10
+let ap = /f -> /x -> f x in ap (/n -> n * 5) 2
+=== infer_id_applied_to_function
+-- expect: 4
+let id = /x -> x in id (/y -> y + 1) 3
+=== infer_identity_on_self_typed
+-- expect: 3
+(/x -> x) (/x -> x) 3

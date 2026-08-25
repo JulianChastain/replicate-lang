@@ -1,0 +1,30 @@
+=== lt_true
+-- expect: True
+1 < 2
+=== lt_false
+-- expect: False
+2 < 1
+=== lt_equal
+-- expect: False
+2 < 2
+=== eq_true
+-- expect: True
+3 == 3
+=== eq_false
+-- expect: False
+3 == 4
+=== eq_after_arith
+-- expect: True
+2 * 3 == 1 + 5
+=== lt_after_arith
+-- expect: True
+0 - 5 < 0 - 4
+=== compare_paren_bool
+-- expect: False
+(if 1 < 2 then 5 else 0) < 3
+=== eq_negatives
+-- expect: True
+0 - 0 == 0
+=== eq_big
+-- expect: False
+100000000000000000000 == 100000000000000000001

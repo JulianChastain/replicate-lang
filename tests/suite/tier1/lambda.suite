@@ -1,0 +1,42 @@
+=== identity_applied
+-- expect: 3
+(/x -> x) 3
+=== lambda_value
+-- expect: <function>
+/x -> x
+=== lambda_unused_param
+-- expect: 7
+(/x -> 7) 100
+=== lambda_body_extends
+-- expect: 11
+(/x -> x + 1) 10
+=== lambda_bool_param
+-- expect: 1
+(/b -> if b then 1 else 0) True
+=== two_args
+-- expect: 7
+(/x -> /y -> x + y) 3 4
+=== partial_application_value
+-- expect: <function>
+(/x -> /y -> x + y) 3
+=== apply_left_assoc
+-- expect: 1
+(/x -> /y -> x - y) 3 2
+=== app_binds_tighter
+-- expect: 11
+(/x -> x * 2) 5 + 1
+=== function_argument
+-- expect: 10
+(/f -> f 5) (/x -> x * 2)
+=== function_result
+-- expect: 9
+((/x -> /y -> y * x) 3) 3
+=== nested_application
+-- expect: 16
+(/f -> f (f 2)) (/x -> x * 2) * 2
+=== lambda_returning_bool
+-- expect: True
+(/x -> x < 10) 3
+=== lambda_in_let_called_twice
+-- expect: 25
+let sq = /x -> x * x in sq 3 + sq 4

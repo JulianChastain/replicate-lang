@@ -1,0 +1,51 @@
+=== zero
+-- expect: 0
+0
+=== leading_zeros
+-- expect: 42
+00042
+=== true
+-- expect: True
+True
+=== false
+-- expect: False
+False
+=== parenthesized
+-- expect: 5
+((((5))))
+=== comment_before
+-- expect: 9
+-- the answer is nine
+9
+=== comment_after
+-- expect: 9
+9 -- trailing comment
+=== comment_glued
+-- expect: 1
+1--1
+=== comment_between_tokens
+-- expect: 3
+1 + -- plus
+  2
+=== whitespace_tabs
+-- expect: 3
+	1	+	2
+=== crlf
+-- expect: 4
+let x = 2 in
+x + x
+=== many_digits
+-- expect: 123456789012345678901234567890
+123456789012345678901234567890
+=== identifier_with_digits
+-- expect: 11
+let x1 = 5 in let x2 = 6 in x1 + x2
+=== identifier_underscore
+-- expect: 7
+let _tmp = 7 in _tmp
+=== identifier_camel
+-- expect: 8
+let fooBar = 8 in fooBar
+=== adjacent_tokens
+-- expect: 10
+let f=/x->x*2 in f(5)

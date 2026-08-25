@@ -1,0 +1,30 @@
+=== curry_three
+-- expect: 6
+(/a -> /b -> /c -> a + b + c) 1 2 3
+=== curry_partial_twice
+-- expect: 106
+let f = /a -> /b -> /c -> a * 100 + b * 10 + c in let g = f 1 in let h = g 0 in h 6
+=== curry_order_matters
+-- expect: 3
+(/a -> /b -> a - b) 5 2
+=== curry_flip
+-- expect: -3
+let flip = /f -> /a -> /b -> f b a in flip (/a -> /b -> a - b) 5 2
+=== curry_returns_partial
+-- expect: <function>
+(/a -> /b -> /c -> a) 1 2
+=== curry_mixed_types
+-- expect: 4
+(/b -> /x -> /y -> if b then x else y) False 3 4
+=== curry_four
+-- expect: 1234
+(/a -> /b -> /c -> /d -> ((a * 10 + b) * 10 + c) * 10 + d) 1 2 3 4
+=== curry_annotated
+-- expect: 10
+let add : Int -> Int -> Int = /a -> /b -> a + b in add 4 6
+=== curry_function_arg
+-- expect: 14
+(/f -> /x -> /y -> f x y) (/a -> /b -> a * b) 2 7
+=== curry_const
+-- expect: 1
+let const = /a -> /b -> a in const 1 2

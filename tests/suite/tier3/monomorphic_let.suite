@@ -1,0 +1,26 @@
+=== id_at_two_types
+-- expect: TypeError
+let id = /x -> x in if id True then id 1 else 0
+=== id_at_two_types_tuple_like
+-- expect: TypeError
+let id = /x -> x in let a = id 1 in let b = id False in a
+=== const_at_two_types
+-- expect: TypeError
+let k = /x -> /y -> x in k 1 2 + k True 2
+=== twice_at_two_types
+-- expect: TypeError
+let twice = /f -> /x -> f (f x) in
+let a = twice (/n -> n + 1) 0 in
+twice (/b -> if b then False else True) True
+=== param_used_at_two_types
+-- expect: TypeError
+(/id -> if id True then id 1 else 0) (/x -> x)
+=== id_same_type_ok
+-- expect: 3
+let id = /x -> x in id (id 3)
+=== id_at_function_and_int
+-- expect: TypeError
+let id = /x -> x in id (/n -> n + 1) (id 6)
+=== let_then_annotation_conflict
+-- expect: TypeError
+let f = /x -> x in let g = (f : Bool -> Bool) in f 1

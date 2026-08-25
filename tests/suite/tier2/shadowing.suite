@@ -1,0 +1,33 @@
+=== shadow_let
+-- expect: 2
+let x = 1 in let x = 2 in x
+=== shadow_uses_old
+-- expect: 3
+let x = 1 in let x = x + 2 in x
+=== shadow_type_changes
+-- expect: True
+let x = 5 in let x = x < 10 in x
+=== shadow_param
+-- expect: 7
+let x = 100 in (/x -> x) 7
+=== shadow_inner_param
+-- expect: 2
+(/x -> /x -> x) 1 2
+=== shadow_restored_after_scope
+-- expect: 11
+let x = 1 in (let x = 10 in x) + x
+=== shadow_in_if
+-- expect: 5
+let x = 5 in if (let x = False in x) then 0 else x
+=== shadow_function
+-- expect: 9
+let f = /x -> x + 1 in let f = /x -> f (f x) in f 7
+=== shadow_annotation
+-- expect: False
+let x : Int = 1 in let x : Bool = False in x
+=== shadow_param_by_let
+-- expect: 30
+(/n -> let n = n * 10 in n) 3
+=== shadow_rec_by_let
+-- expect: 1
+let rec f : Int -> Int = /n -> n in let f = 1 in f

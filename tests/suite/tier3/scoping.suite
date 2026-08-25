@@ -1,0 +1,36 @@
+=== unbound
+-- expect: TypeError
+y
+=== unbound_in_arith
+-- expect: TypeError
+1 + y
+=== unbound_in_dead_branch
+-- expect: TypeError
+if True then 1 else y
+=== unbound_in_unused_lambda
+-- expect: TypeError
+let f = /x -> x + z in 1
+=== unbound_after_scope
+-- expect: TypeError
+(let x = 1 in x) + x
+=== unbound_param_after_lambda
+-- expect: TypeError
+(/x -> x) 1 + x
+=== let_not_recursive
+-- expect: TypeError
+let f = /n -> if n == 0 then 0 else f (n - 1) in f 3
+=== let_value_cannot_see_itself
+-- expect: TypeError
+let x = x + 1 in x
+=== prelude_names_unbound
+-- expect: TypeError
+not True
+=== map_unbound
+-- expect: TypeError
+map (/x -> x) 1
+=== bool_is_not_a_value
+-- expect: ParseError
+Bool
+=== int_is_not_a_value
+-- expect: ParseError
+Int

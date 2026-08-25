@@ -1,0 +1,42 @@
+=== apply_int
+-- expect: TypeError
+1 2
+=== apply_bool
+-- expect: TypeError
+True 1
+=== apply_result_int
+-- expect: TypeError
+(/x -> x) 1 2
+=== too_many_args
+-- expect: TypeError
+(/x -> /y -> x + y) 1 2 3
+=== apply_comparison
+-- expect: TypeError
+(1 < 2) 3
+=== apply_let_int
+-- expect: TypeError
+let n = 5 in n 5
+=== apply_juxtaposed_literal
+-- expect: TypeError
+12abc
+=== self_application
+-- expect: TypeError
+/x -> x x
+=== self_application_let
+-- expect: TypeError
+let f = /x -> x in f f
+=== omega
+-- expect: TypeError
+(/x -> x x) (/x -> x x)
+=== occurs_through_arg
+-- expect: TypeError
+/f -> /x -> f (f x) x
+=== occurs_in_compose
+-- expect: TypeError
+/f -> f (/x -> f)
+=== y_combinator
+-- expect: TypeError
+/f -> (/x -> f (x x)) (/x -> f (x x))
+=== occurs_deep
+-- expect: TypeError
+/g -> g g 1

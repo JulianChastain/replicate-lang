@@ -1,0 +1,21 @@
+=== dead_else
+-- expect: TypeError
+if True then 1 else (True + 1)
+=== dead_then
+-- expect: TypeError
+if False then (1 2) else 3
+=== dead_lambda_body
+-- expect: TypeError
+let f = /x -> True + x in 0
+=== dead_let_value
+-- expect: TypeError
+let unused = 1 < True in 5
+=== dead_rec_body
+-- expect: TypeError
+let rec f : Int -> Int = /n -> if n == 0 then 0 else True in 7
+=== type_error_beats_runtime_error
+-- expect: TypeError
+let z = 1 // 0 in if True then z else False
+=== type_error_after_division
+-- expect: TypeError
+1 // 0 + True

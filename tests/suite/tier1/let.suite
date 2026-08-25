@@ -1,0 +1,36 @@
+=== let_simple
+-- expect: 5
+let x = 5 in x
+=== let_use_twice
+-- expect: 10
+let x = 5 in x + x
+=== let_chain
+-- expect: 6
+let a = 1 in let b = a + 1 in let c = b + 1 in a + b + c
+=== let_in_value
+-- expect: 4
+let x = let y = 2 in y * y in x
+=== let_body_extends
+-- expect: 3
+let x = 1 in x + 2
+=== let_bool
+-- expect: True
+let b = 1 < 2 in b
+=== let_unused
+-- expect: 9
+let unused = 100 in 9
+=== let_annotated_int
+-- expect: 4
+let x : Int = 4 in x
+=== let_annotated_bool
+-- expect: False
+let b : Bool = False in b
+=== let_annotated_fun
+-- expect: 6
+let f : Int -> Int = /x -> x + 1 in f 5
+=== let_function_value
+-- expect: <function>
+let f = /x -> x in f
+=== let_in_condition
+-- expect: 1
+if (let t = True in t) then 1 else 0

@@ -1,0 +1,72 @@
+=== anno_int
+-- expect: 3
+(3 : Int)
+=== anno_bool
+-- expect: True
+(True : Bool)
+=== anno_lambda
+-- expect: 4
+((/x -> x + 1) : Int -> Int) 3
+=== anno_lambda_bool
+-- expect: False
+((/b -> if b then False else True) : Bool -> Bool) True
+=== anno_higher_order
+-- expect: 6
+((/f -> f 3) : (Int -> Int) -> Int) (/x -> x * 2)
+=== anno_returns_function
+-- expect: 7
+((/x -> /y -> x + y) : Int -> Int -> Int) 3 4
+=== anno_parens_in_type
+-- expect: 5
+((/x -> /y -> x + y) : Int -> (Int -> Int)) 2 3
+=== anno_arrow_to_bool
+-- expect: True
+((/x -> x < 5) : (Int -> Bool)) 1
+=== anno_fixes_identity
+-- expect: True
+let id = /x -> x in (id : Bool -> Bool) True
+=== anno_nested
+-- expect: 2
+(((1 : Int) + (1 : Int)) : Int)
+=== anno_let_function
+-- expect: 9
+let sq : Int -> Int = /n -> n * n in sq 3
+=== anno_let_higher
+-- expect: 11
+let ap : (Int -> Int) -> Int -> Int = /f -> /x -> f x in ap (/x -> x + 1) 10
+=== anno_on_application
+-- expect: 4
+((/x -> x) 4 : Int)
+=== anno_mismatch_literal
+-- expect: TypeError
+(3 : Bool)
+=== anno_mismatch_bool
+-- expect: TypeError
+(True : Int)
+=== anno_mismatch_function
+-- expect: TypeError
+((/x -> x + 1) : Bool -> Int)
+=== anno_mismatch_result
+-- expect: TypeError
+((/x -> x + 1) : Int -> Bool)
+=== anno_mismatch_arity
+-- expect: TypeError
+((/x -> x) : Int -> Int -> Int)
+=== anno_not_function
+-- expect: TypeError
+(5 : Int -> Int)
+=== anno_let_mismatch
+-- expect: TypeError
+let x : Int = True in 1
+=== anno_let_function_mismatch
+-- expect: TypeError
+let f : Int -> Int = /x -> x < 1 in 1
+=== anno_constrains_use
+-- expect: TypeError
+let f : Int -> Int = /x -> x in f True
+=== anno_higher_mismatch
+-- expect: TypeError
+((/f -> f 3) : (Bool -> Int) -> Int)
+=== anno_constrains_later_identity
+-- expect: TypeError
+let id = /x -> x in let a = (id : Int -> Int) in id True

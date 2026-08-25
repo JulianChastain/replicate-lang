@@ -1,0 +1,66 @@
+=== add
+-- expect: 5
+2 + 3
+=== sub_negative
+-- expect: -7
+3 - 10
+=== mul
+-- expect: 56
+7 * 8
+=== mul_before_add
+-- expect: 14
+2 + 3 * 4
+=== mul_before_sub
+-- expect: -10
+2 - 3 * 4
+=== left_assoc_sub
+-- expect: 5
+10 - 3 - 2
+=== left_assoc_mixed
+-- expect: 4
+10 - 3 + 2 - 5
+=== parens_override
+-- expect: 20
+(2 + 3) * 4
+=== nested_parens
+-- expect: 3
+((10 - 4) - (6 - 3))
+=== mul_chain
+-- expect: 3628800
+1 * 2 * 3 * 4 * 5 * 6 * 7 * 8 * 9 * 10
+=== zero_times
+-- expect: 0
+0 * 123456
+=== double_negative
+-- expect: 5
+0 - (0 - 5)
+=== negative_product
+-- expect: -12
+(0 - 3) * 4
+=== product_of_negatives
+-- expect: 12
+(0 - 3) * (0 - 4)
+=== div_exact
+-- expect: 6
+42 // 7
+=== div_truncates_down
+-- expect: 3
+7 // 2
+=== mod_basic
+-- expect: 1
+7 % 3
+=== div_mod_precedence
+-- expect: 7
+1 + 13 // 2
+=== div_left_assoc
+-- expect: 5
+100 // 10 // 2
+=== mod_then_mul
+-- expect: 4
+10 % 3 * 4
+=== mixed_precedence
+-- expect: 23
+3 + 4 * 5 - 6 // 3 + 10 % 4
+=== big_sum
+-- expect: 100000000000000000000
+99999999999999999999 + 1

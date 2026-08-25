@@ -1,0 +1,45 @@
+=== div_by_zero
+-- expect: RuntimeError
+1 // 0
+=== mod_by_zero
+-- expect: RuntimeError
+1 % 0
+=== div_by_computed_zero
+-- expect: RuntimeError
+10 // (5 - 5)
+=== div_zero_in_let
+-- expect: RuntimeError
+let z = 0 in let a = 7 // z in 3
+=== div_zero_in_function
+-- expect: RuntimeError
+let inv = /x -> 100 // x in inv 0
+=== div_zero_unused_argument
+-- expect: RuntimeError
+(/x -> 1) (1 // 0)
+=== div_zero_in_unreached_branch
+-- expect: 1
+if True then 1 else 1 // 0
+=== div_zero_in_unapplied_lambda
+-- expect: <function>
+/x -> x // 0
+=== div_zero_in_unused_function
+-- expect: 4
+let bad = /x -> x % 0 in 4
+=== div_zero_deep_in_recursion
+-- expect: RuntimeError
+let rec f : Int -> Int = /n -> if n == 0 then 1 // n else f (n - 1) in f 50
+=== div_zero_right_operand
+-- expect: RuntimeError
+5 + 1 // 0
+=== div_zero_in_condition
+-- expect: RuntimeError
+if 1 // 0 == 0 then 1 else 2
+=== div_zero_bool_result_program
+-- expect: RuntimeError
+(1 % 0) < 1
+=== zero_divided_is_fine
+-- expect: 0
+0 // 5
+=== mod_zero_after_value
+-- expect: RuntimeError
+let x = 10 in let y = x % (x - 10) in y
