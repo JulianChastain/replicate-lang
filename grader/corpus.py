@@ -42,7 +42,7 @@ def outcome(line: str) -> str:
 
 def parse_suite(text: str) -> list[tuple[str, str, str | None]]:
     """(name, source, hand_expected) for each `=== name` block."""
-    blocks = re.split(r"^=== (\S+)\n", text, flags=re.M)
+    blocks = re.split(r"^=== (\S+)\r?\n", text, flags=re.M)
     if blocks[0].strip():
         raise ValueError("text before the first === header")
     out = []

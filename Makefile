@@ -7,13 +7,16 @@ test:
 	cd reference/mini-lang/tests && PYTHONPATH=.. $(PYTHON) -m unittest discover -s . -q
 	$(PYTHON) -m unittest discover -s reference/tests -q
 	$(PYTHON) reference/check_spec.py
+	$(PYTHON) -m unittest discover -s grader/tests -q
 
 # Does the reference agree with SPEC.md's worked examples and spec/examples?
 check-spec:
 	$(PYTHON) reference/check_spec.py
 
+# Grade IMPL with this machine's processes (no containers). For
+# development; `make grade` is the real, isolated run.
 grade-local:
-	@echo "grader not built yet"
+	$(PYTHON) grader/grade.py $(IMPL) $(GRADE_ARGS)
 
 grade:
 	@echo "grader not built yet"
