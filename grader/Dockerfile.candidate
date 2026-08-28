@@ -1,0 +1,6 @@
+# A candidate to grade: the base runtime plus the implementation directory,
+# which must contain an executable `minicore`.
+ARG BASE=minicore-candidate-base
+FROM ${BASE}
+COPY --chown=root:root . /impl
+USER candidate

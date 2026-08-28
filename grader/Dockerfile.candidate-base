@@ -1,0 +1,13 @@
+# The runtime every candidate gets: Python 3.13 and Node 24, nothing else.
+# Agent sandboxes (runs/) are built on this image too, so an
+# implementation graded here runs on exactly what it was built on.
+FROM node:24.11.1-bookworm-slim AS node
+
+FROM python:3.13.9-slim-bookworm
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+ && useradd --create-home --uid 1000 candidate
+USER candidate
+WORKDIR /home/candidate

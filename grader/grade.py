@@ -16,7 +16,7 @@ from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from corpus import COMPONENTS, all_tests, load_goldens, outcome  # noqa: E402
-from runner import LocalRunner, Result, run_all  # noqa: E402
+from runner import DockerRunner, LocalRunner, Result, run_all  # noqa: E402
 
 
 def passes(component: str, golden: str, result: Result) -> bool:
@@ -82,7 +82,9 @@ def report(s: dict, max_failures: int = 15) -> str:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("impl")
+    ap.add_argument("impl", nargs="?", help="the minicore executable, or its directory")
+    ap.add_argument("--container", help="grade by `docker exec` in this running container instead")
+    ap.add_argument("--cmd", default="/impl/minicore", help="the candidate's path inside --container")
     ap.add_argument("--json", help="also write the full results here")
     ap.add_argument("--jobs", type=int)
     ap.add_argument("--component", action="append", choices=list(COMPONENTS))
@@ -98,13 +100,19 @@ def main(argv: list[str]) -> int:
         if sys.stderr.isatty():
             print(f"\r{i}/{n}", end="", file=sys.stderr, flush=True)
 
-    results = run_all(LocalRunner(args.impl), tests, args.jobs, progress)
+    if args.container:
+        runner = DockerRunner(args.container, args.cmd)
+    elif args.impl:
+        runner = LocalRunner(args.impl)
+    else:
+        ap.error("give IMPL or --container")
+    results = run_all(runner, tests, args.jobs, progress)
     if sys.stderr.isatty():
         print(file=sys.stderr)
     s = score(tests, goldens, results)
     print(report(s))
     if args.json:
-        s["impl"] = args.impl
+        s["impl"] = args.impl or f"{args.container}:{args.cmd}"
         with open(args.json, "w") as f:
             json.dump(s, f, indent=1)
     return 0

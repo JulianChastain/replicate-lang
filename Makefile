@@ -1,5 +1,5 @@
 PYTHON ?= python3
-IMPL ?= reference/minicore
+IMPL ?= reference
 
 .PHONY: test check-spec check-goldens grade grade-local goldens zoo
 
@@ -18,8 +18,10 @@ check-spec:
 grade-local:
 	$(PYTHON) grader/grade.py $(IMPL) $(GRADE_ARGS)
 
+# Grade IMPL (a directory with an executable `minicore`) in containers:
+# the candidate read-only and offline, the tests only in the grader.
 grade:
-	@echo "grader not built yet"
+	grader/docker_grade.sh $(IMPL) $(GRADE_ARGS)
 
 # Recompute expected outputs with the reference (and check them against
 # the suite's hand-written expectations).

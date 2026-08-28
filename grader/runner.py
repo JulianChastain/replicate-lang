@@ -23,11 +23,18 @@ def _first_line(out: bytes) -> str:
     return out.decode("utf-8", errors="replace").split("\n", 1)[0].rstrip("\r")
 
 
+def resolve_impl(impl: str) -> str:
+    """IMPL may be the `minicore` executable or a directory containing it."""
+    if os.path.isdir(impl):
+        impl = os.path.join(impl, "minicore")
+    return os.path.abspath(impl)
+
+
 class LocalRunner:
     """Runs `IMPL run FILE` as a subprocess on this machine."""
 
     def __init__(self, impl: str, timeout: float = TIMEOUT):
-        self.impl = os.path.abspath(impl)
+        self.impl = resolve_impl(impl)
         self.timeout = timeout
 
     def run(self, source: str) -> Result:
@@ -51,6 +58,41 @@ class LocalRunner:
                               time.monotonic() - start)
             return Result("ok", _first_line(out), err.decode(errors="replace")[-2000:],
                           time.monotonic() - start)
+
+
+# Runs inside the candidate container for each program: write stdin to a
+# fresh file, run the candidate on it under `timeout`, clean up. Exit
+# status 124 (or 137, if it ignored SIGTERM) means the time ran out.
+_IN_CONTAINER = (
+    'f=$(mktemp /tmp/program.XXXXXX.mc) && cat > "$f" && cd /tmp && '
+    'timeout -k 1 {timeout} {cmd} run "$f"; rc=$?; rm -f "$f"; exit $rc'
+)
+
+
+class DockerRunner:
+    """Runs each program with `docker exec` in a long-lived candidate
+    container. The container is started read-only and without a network
+    (grader/docker_grade.sh), and only the program text crosses into it."""
+
+    def __init__(self, container: str, cmd: str = "/impl/minicore", timeout: float = TIMEOUT):
+        self.container = container
+        self.script = _IN_CONTAINER.format(timeout=timeout, cmd=cmd)
+        self.timeout = timeout
+
+    def run(self, source: str) -> Result:
+        start = time.monotonic()
+        try:
+            proc = subprocess.run(
+                ["docker", "exec", "-i", self.container, "sh", "-c", self.script],
+                input=source.encode("utf-8"), capture_output=True,
+                # docker exec itself can hang if the daemon is overloaded.
+                timeout=self.timeout + 30,
+            )
+        except subprocess.TimeoutExpired as e:
+            return Result("timeout", _first_line(e.stdout or b""), "", time.monotonic() - start)
+        status = "timeout" if proc.returncode in (124, 137) else "ok"
+        return Result(status, _first_line(proc.stdout), proc.stderr.decode(errors="replace")[-2000:],
+                      time.monotonic() - start)
 
 
 def default_jobs() -> int:
