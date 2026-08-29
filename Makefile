@@ -8,6 +8,7 @@ test:
 	$(PYTHON) -m unittest discover -s reference/tests -q
 	$(PYTHON) reference/check_spec.py
 	$(PYTHON) -m unittest discover -s grader/tests -q
+	$(PYTHON) generator/tests/test_gen.py
 
 # Does the reference agree with SPEC.md's worked examples and spec/examples?
 check-spec:
