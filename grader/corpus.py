@@ -4,12 +4,17 @@ A Test's `source` is exactly the bytes handed to the candidate; anything
 that would give the answer away (the `-- expect:` lines of the hand-written
 suite) is removed first.
 """
+import hashlib
 import json
 import os
 import re
+import sys
 from dataclasses import dataclass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "generator"))
+
+import gen  # noqa: E402
 SUITE_DIR = os.path.join(ROOT, "tests", "suite")
 GOLDENS_DIR = os.path.join(ROOT, "tests", "goldens")
 
@@ -72,8 +77,27 @@ def suite_tests() -> list[Test]:
     return tests
 
 
+def _digest(source: str) -> str:
+    return hashlib.sha256(source.encode()).hexdigest()[:8]
+
+
+def generated_tests() -> list[Test]:
+    """The differential component: the generator at a fixed list of seeds.
+
+    Each id ends in a hash of the program text, so if the generator ever
+    changes what a seed produces, the old golden no longer matches any
+    test and grading stops until `make goldens` is rerun.
+    """
+    tests = []
+    for kind, seed in gen.seed_list():
+        source = gen.program(seed) if kind == "program" else gen.mutant(seed)
+        tests.append(Test(f"generated/{kind}-{seed}-{_digest(source)}", "generated",
+                          gen.tier(kind, seed), source))
+    return tests
+
+
 def all_tests() -> list[Test]:
-    return suite_tests()
+    return suite_tests() + generated_tests()
 
 
 def load_goldens() -> dict[str, str]:

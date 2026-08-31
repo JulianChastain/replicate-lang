@@ -8,6 +8,7 @@ COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
 WORKDIR /grader
 COPY reference reference
 COPY grader grader
+COPY generator generator
 COPY tests tests
 COPY spec spec
 ENTRYPOINT ["python3", "grader/grade.py"]

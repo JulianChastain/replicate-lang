@@ -18,6 +18,8 @@ reference decides every expected output.
 Everything is driven by `Rng`, a fixed PRNG, so a seed means the same
 program on every machine and Python version.
 """
+import os
+import re
 import sys
 from dataclasses import dataclass, replace
 
@@ -256,9 +258,9 @@ class Gen:
 
     def literal(self) -> Lit:
         r = self.rng.below(100)
-        if r < 55:
+        if r < 60:
             return Lit(self.rng.below(10))
-        if r < 85:
+        if r < 95:
             return Lit(self.rng.below(1000))
         # Past 2^53, where floats stop being exact, and past 2^64.
         digits = self.rng.choice([16, 17, 19, 20, 25, 40])
@@ -313,7 +315,7 @@ class Gen:
         callers = self.callers(scope, t)
         if callers:
             opts.append((14, lambda: self.call(self.rng.choice(callers), s)))
-        opts.append((2, lambda: Anno(g(t, s), t)))
+        opts.append((1, lambda: Anno(g(t, s), t)))
         if self.budget.recs > 0 and t in (INT, BOOL):
             opts.append((4, lambda: self.rec(t, s)))
         return opts
@@ -336,7 +338,7 @@ class Gen:
         x = self.name(scope)
         vt = self.small_type()
         value = self.gen(vt, scope)
-        annotate = self.rng.chance(0.25)
+        annotate = self.rng.chance(0.12)
         return Let(x, vt if annotate else None, value, self.gen(t, scope.bind(x, vt)))
 
     def apply_lambda(self, t, scope: Scope):
@@ -444,6 +446,16 @@ def _set(e, path, new):
 
 
 def mutate(e, rng: Rng):
+    """_mutate_once until the term actually changes (some picks, such as
+    replacing True with True, don't)."""
+    for _ in range(50):
+        m = _mutate_once(e, rng)
+        if m != e:
+            return m
+    raise AssertionError("no mutation changed the term")
+
+
+def _mutate_once(e, rng: Rng):
     """Break e in one place, in a way that usually makes it ill-typed:
 
     - a literal of the wrong type in place of an Int or Bool literal
@@ -547,14 +559,37 @@ def mutant(seed: int) -> str:
     return show(mutate(e, rng)) + "\n"
 
 
-def features(src: str) -> int:
-    """The tier a program exercises, judged from its text (SPEC tiers)."""
-    tier = 1
-    if "let rec" in src:
-        tier = 2
-    if ":" in src:
-        tier = 3
-    return tier
+def tier(kind: str, seed: int) -> int:
+    """The highest SPEC tier a generated program exercises: 4 if it has an
+    integer literal past 2^53, else 3 if it is a mutant (whose point is the
+    typechecker) or has an annotation outside `let rec`, else 2 if it has
+    a `let rec`, else 1."""
+    e, _, rng = term(seed)
+    if kind == "mutant":
+        e = mutate(e, rng)
+    nodes = [x for _, x in _subterms(e)]
+    if any(isinstance(x, Lit) and abs(x.value) >= 2**53 for x in nodes):
+        return 4
+    if kind == "mutant" or any(isinstance(x, Anno) or (isinstance(x, Let) and x.type) for x in nodes):
+        return 3
+    if any(isinstance(x, LetRec) for x in nodes):
+        return 2
+    return 1
+
+
+SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seeds.txt")
+
+
+def seed_list(path: str = SEEDS) -> list[tuple[str, int]]:
+    """[(kind, seed), ...] with kind "program" or "mutant"."""
+    out = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                kind, seed = line.split()
+                out.append((kind, int(seed)))
+    return out
 
 
 if __name__ == "__main__":
