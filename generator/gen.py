@@ -578,6 +578,7 @@ def tier(kind: str, seed: int) -> int:
 
 
 SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seeds.txt")
+TYPECHECK_SEEDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "typecheck_seeds.txt")
 
 
 def seed_list(path: str = SEEDS) -> list[tuple[str, int]]:

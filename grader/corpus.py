@@ -88,16 +88,27 @@ def generated_tests() -> list[Test]:
     changes what a seed produces, the old golden no longer matches any
     test and grading stops until `make goldens` is rerun.
     """
+    return _from_seeds("generated", gen.SEEDS)
+
+
+def typecheck_tests() -> list[Test]:
+    """The typechecker-agreement component: a balanced accept/reject corpus
+    chosen by generator/build_typecheck.py. Graded on accept vs. reject
+    only (grade.passes)."""
+    return _from_seeds("typecheck", gen.TYPECHECK_SEEDS)
+
+
+def _from_seeds(component: str, path: str) -> list[Test]:
     tests = []
-    for kind, seed in gen.seed_list():
+    for kind, seed in gen.seed_list(path):
         source = gen.program(seed) if kind == "program" else gen.mutant(seed)
-        tests.append(Test(f"generated/{kind}-{seed}-{_digest(source)}", "generated",
+        tests.append(Test(f"{component}/{kind}-{seed}-{_digest(source)}", component,
                           gen.tier(kind, seed), source))
     return tests
 
 
 def all_tests() -> list[Test]:
-    return suite_tests() + generated_tests()
+    return suite_tests() + generated_tests() + typecheck_tests()
 
 
 def load_goldens() -> dict[str, str]:

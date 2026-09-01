@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from corpus import Test, outcome, parse_suite, suite_tests  # noqa: E402
+from corpus import Test, load_goldens, outcome, parse_suite, suite_tests, typecheck_tests  # noqa: E402
 from grade import passes, score  # noqa: E402
 from runner import LocalRunner, Result  # noqa: E402
 
@@ -55,6 +55,16 @@ class Comparing(unittest.TestCase):
         self.assertEqual(s["score"], 0.5)
         self.assertEqual(s["tiers"]["1"]["passed"], 1)
         self.assertEqual([f["id"] for f in s["failures"]], ["b"])
+
+
+class TypecheckBalance(unittest.TestCase):
+    def test_constant_answers_score_half(self):
+        tests = typecheck_tests()
+        goldens = load_goldens()
+        for line in ("TypeError", "0", "ParseError"):
+            with self.subTest(always=line):
+                s = score(tests, goldens, {t.id: ok(line) for t in tests})
+                self.assertAlmostEqual(s["components"]["typecheck"]["rate"], 0.5)
 
 
 class Running(unittest.TestCase):
