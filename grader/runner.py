@@ -1,6 +1,7 @@
 """Running a candidate on programs: one fresh process per program, a
 wall-clock limit, and only the first line of stdout kept."""
 import os
+import re
 import signal
 import subprocess
 import tempfile
@@ -61,12 +62,16 @@ class LocalRunner:
 
 
 # Runs inside the candidate container for each program: write stdin to a
-# fresh file, run the candidate on it under `timeout`, clean up. Exit
-# status 124 (or 137, if it ignored SIGTERM) means the time ran out.
+# fresh file, run the candidate on it under `timeout`, clean up, and report
+# the elapsed time on the last line of stderr, so it excludes the cost of
+# `docker exec` itself. Exit status 124 (or 137, if the candidate ignored
+# SIGTERM) means the time ran out.
 _IN_CONTAINER = (
-    'f=$(mktemp /tmp/program.XXXXXX.mc) && cat > "$f" && cd /tmp && '
-    'timeout -k 1 {timeout} {cmd} run "$f"; rc=$?; rm -f "$f"; exit $rc'
+    'f=$(mktemp /tmp/program.XXXXXX.mc) && cat > "$f" && cd /tmp && s=$(date +%s%N) && '
+    'timeout -k 1 {timeout} {cmd} run "$f"; rc=$?; e=$(date +%s%N); rm -f "$f"; '
+    'echo "__elapsed_ns=$((e - s))" >&2; exit $rc'
 )
+_ELAPSED = re.compile(r"__elapsed_ns=(\d+)\s*$")
 
 
 class DockerRunner:
@@ -91,8 +96,10 @@ class DockerRunner:
         except subprocess.TimeoutExpired as e:
             return Result("timeout", _first_line(e.stdout or b""), "", time.monotonic() - start)
         status = "timeout" if proc.returncode in (124, 137) else "ok"
-        return Result(status, _first_line(proc.stdout), proc.stderr.decode(errors="replace")[-2000:],
-                      time.monotonic() - start)
+        stderr = proc.stderr.decode(errors="replace")
+        m = _ELAPSED.search(stderr)
+        seconds = int(m.group(1)) / 1e9 if m else time.monotonic() - start
+        return Result(status, _first_line(proc.stdout), _ELAPSED.sub("", stderr)[-2000:], seconds)
 
 
 def default_jobs() -> int:

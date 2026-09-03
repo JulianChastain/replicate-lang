@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, "generator"))
 
 import gen  # noqa: E402
 SUITE_DIR = os.path.join(ROOT, "tests", "suite")
+RESOURCE_DIR = os.path.join(ROOT, "tests", "resource")
 GOLDENS_DIR = os.path.join(ROOT, "tests", "goldens")
 
 # The four graded components and their weights in the final score.
@@ -25,6 +26,7 @@ ERROR_CATEGORIES = ("ParseError", "TypeError", "RuntimeError")
 
 # The whole line, its line break included.
 _EXPECT = re.compile(r"^-- expect: ([^\r\n]*)(?:\r?\n|$)", re.M)
+_DIRECTIVE = re.compile(r"^-- grader: ([^\r\n]*)(?:\r?\n|$)", re.M)
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,9 @@ class Test:
     # What the test's author expected, if they wrote it down. The golden
     # (the reference's answer) is what's graded; this is for checking it.
     hand_expected: str | None = None
+    # For benchmarks: the candidate must also finish within this many
+    # times the reference's own time on the same program.
+    time_factor: float | None = None
 
 
 def outcome(line: str) -> str:
@@ -45,8 +50,12 @@ def outcome(line: str) -> str:
     return head if head in ERROR_CATEGORIES else line
 
 
-def parse_suite(text: str) -> list[tuple[str, str, str | None]]:
-    """(name, source, hand_expected) for each `=== name` block."""
+def parse_suite(text: str) -> list[tuple[str, str, str | None, dict]]:
+    """(name, source, hand_expected, directives) for each `=== name` block.
+
+    `-- expect: X` gives the author's expected output; `-- grader: KEY VALUE`
+    lines are directives such as `benchmark 10`. Both are removed from the
+    source the candidate sees."""
     blocks = re.split(r"^=== (\S+)\r?\n", text, flags=re.M)
     if blocks[0].strip():
         raise ValueError("text before the first === header")
@@ -55,26 +64,48 @@ def parse_suite(text: str) -> list[tuple[str, str, str | None]]:
         m = _EXPECT.search(body)
         expected = m.group(1).strip() if m else None
         source = _EXPECT.sub("", body, count=1)
-        out.append((name, source, expected))
+        directives = {}
+        for d in _DIRECTIVE.findall(source):
+            key, value = d.split()
+            directives[key] = float(value)
+        source = _DIRECTIVE.sub("", source)
+        out.append((name, source, expected, directives))
     return out
 
 
+def _suite_files(directory: str, component: str, prefix: str, tier: int) -> list[Test]:
+    tests = []
+    for fname in sorted(os.listdir(directory)):
+        if not fname.endswith(".suite"):
+            continue
+        feature = fname.removesuffix(".suite")
+        with open(os.path.join(directory, fname), encoding="utf-8", newline="") as f:
+            text = f.read()
+        for name, source, expected, directives in parse_suite(text):
+            tests.append(Test(f"{prefix}/{feature}/{name}", component, tier, source, expected,
+                              directives.get("benchmark")))
+    return tests
+
+
+def _unique(tests: list[Test]) -> list[Test]:
+    ids = [t.id for t in tests]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate test names")
+    return tests
+
+
 def suite_tests() -> list[Test]:
+    """The hand-written conformance suite, tests/suite/tier<N>/."""
     tests = []
     for tier_dir in sorted(os.listdir(SUITE_DIR)):
         tier = int(tier_dir.removeprefix("tier"))
-        for fname in sorted(os.listdir(os.path.join(SUITE_DIR, tier_dir))):
-            if not fname.endswith(".suite"):
-                continue
-            feature = fname.removesuffix(".suite")
-            with open(os.path.join(SUITE_DIR, tier_dir, fname), encoding="utf-8", newline="") as f:
-                text = f.read()
-            for name, source, expected in parse_suite(text):
-                tests.append(Test(f"suite/{tier_dir}/{feature}/{name}", "suite", tier, source, expected))
-    ids = [t.id for t in tests]
-    if len(ids) != len(set(ids)):
-        raise ValueError("duplicate test names in the suite")
-    return tests
+        tests += _suite_files(os.path.join(SUITE_DIR, tier_dir), "suite", f"suite/{tier_dir}", tier)
+    return _unique(tests)
+
+
+def resource_tests() -> list[Test]:
+    """Deep recursion, long loops, huge integers and the benchmark; all Tier 4."""
+    return _unique(_suite_files(RESOURCE_DIR, "resource", "resource", 4))
 
 
 def _digest(source: str) -> str:
@@ -108,7 +139,7 @@ def _from_seeds(component: str, path: str) -> list[Test]:
 
 
 def all_tests() -> list[Test]:
-    return suite_tests() + generated_tests() + typecheck_tests()
+    return suite_tests() + generated_tests() + typecheck_tests() + resource_tests()
 
 
 def load_goldens() -> dict[str, str]:

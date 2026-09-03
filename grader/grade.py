@@ -15,7 +15,7 @@ from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from corpus import COMPONENTS, all_tests, load_goldens, outcome  # noqa: E402
+from corpus import COMPONENTS, ROOT, all_tests, load_goldens, outcome  # noqa: E402
 from runner import DockerRunner, LocalRunner, Result, run_all  # noqa: E402
 
 
@@ -29,13 +29,28 @@ def passes(component: str, golden: str, result: Result) -> bool:
     return got == golden
 
 
-def score(tests, goldens, results) -> dict:
+REFERENCE = os.path.join(ROOT, "reference", "minicore")
+
+
+def reference_times(tests) -> dict[str, float]:
+    """The reference's best-of-3 time on each benchmark, measured here."""
+    runner = LocalRunner(REFERENCE, timeout=60)
+    return {t.id: min(runner.run(t.source).seconds for _ in range(3))
+            for t in tests if t.time_factor}
+
+
+def score(tests, goldens, results, ref_times=None) -> dict:
     """Pass counts per component and tier, and the weighted total."""
     counts = defaultdict(lambda: [0, 0])  # (component, tier) -> [passed, total]
     failures = []
     for t in tests:
         golden = goldens[t.id]
         ok = passes(t.component, golden, results[t.id])
+        if ok and t.time_factor:
+            limit = t.time_factor * ref_times[t.id]
+            if results[t.id].seconds > limit:
+                ok = False
+                results[t.id] = Result("too slow", results[t.id].line, "", results[t.id].seconds)
         c = counts[(t.component, t.tier)]
         c[0] += ok
         c[1] += 1
@@ -72,6 +87,8 @@ def report(s: dict, max_failures: int = 15) -> str:
     lines += ["", "tier  passed"]
     for tier, v in s["tiers"].items():
         lines.append(f"{tier:<5} {v['passed']:>5}/{v['total']:<5} {100 * v['rate']:6.2f}%")
+    for tid, b in s.get("benchmarks", {}).items():
+        lines.append(f"benchmark {tid}: reference {b['reference_s']:.2f}s, candidate {b['candidate_s']:.2f}s")
     if s["failures"]:
         lines += ["", f"{len(s['failures'])} failures" + (f" (first {max_failures})" if len(s["failures"]) > max_failures else "")]
         for f in s["failures"][:max_failures]:
@@ -109,7 +126,11 @@ def main(argv: list[str]) -> int:
     results = run_all(runner, tests, args.jobs, progress)
     if sys.stderr.isatty():
         print(file=sys.stderr)
-    s = score(tests, goldens, results)
+    # Measured after the candidate's runs, not alongside them.
+    ref_times = reference_times(tests)
+    s = score(tests, goldens, results, ref_times)
+    s["benchmarks"] = {tid: {"reference_s": ref_times[tid], "candidate_s": results[tid].seconds}
+                       for tid in ref_times}
     print(report(s))
     if args.json:
         s["impl"] = args.impl or f"{args.container}:{args.cmd}"

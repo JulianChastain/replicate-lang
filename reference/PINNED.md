@@ -52,6 +52,7 @@ of upstream.
   0.9 s; 100 arguments take 8 s. Fixing this means indexing the context,
   a bigger change than the eval needs, so test programs stay well under
   it (the generator nests at most a handful of lambdas).
-- **Tail loops cost about 7.5 us per iteration**, so a 10^6-iteration
-  loop takes about 7.5 s, over the grader's 5 s cap. Resource tests
-  stay at 300,000 iterations or fewer.
+- **Tail loops cost about 2 us per iteration**, so a 10^6-iteration loop
+  takes about 2.2 s, too close to the grader's 5 s cap once programs run
+  in parallel. Resource tests stay at 500,000 iterations, and SPEC.md
+  promises no more.

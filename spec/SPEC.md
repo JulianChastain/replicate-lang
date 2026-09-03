@@ -13,6 +13,7 @@ Sections 1–6 are normative. Wherever a section says "must", a grader checks it
 5. Evaluation
 6. Output
 7. Worked examples
+8. Limits
 
 ---
 
@@ -308,3 +309,14 @@ Each program is followed by the line `minicore run` must print.
     if True then 1 // 0 else False              TypeError
 
 The 20 programs in `examples/` come with their expected output in matching `.expected` files.
+
+## 8. Limits
+
+These limits are part of the contract. The test suites go up to every one of them.
+
+- **Integers.** They are unbounded (§5.1) in literals, intermediate values and output. A correct program may print an integer with tens of thousands of digits. Comparisons and division must stay exact past 2^53 and past 2^64: `9007199254740993 == 9007199254740992` is `False`.
+- **Recursion depth.** A program may recurse at least **100,000** calls deep through calls that are *not* in tail position, as in `n + sum (n - 1)`. Running out of stack is a wrong answer, never a `RuntimeError`.
+- **Tail calls.** A call in tail position must not grow the stack. Tail position means the body of a function, either branch of an `if` in tail position, or the body of a `let` in tail position. Loops written as tail recursion run for at least **500,000** iterations.
+- **Time.** Every program has 5 seconds of wall-clock time. Most finish in milliseconds. One benchmark program must also finish within **10×** the time the reference implementation (a tree-walking interpreter written in Python) takes on it.
+- **Memory.** 2 GB.
+- **Source size and nesting.** A file is at most 1 MB. Expressions nest at most 1,000 levels deep: parentheses, operands, branches and `let` bodies. Each line has at most 4,000 characters, except that a single integer literal may be longer.

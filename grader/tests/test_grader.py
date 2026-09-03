@@ -17,13 +17,17 @@ def ok(line):
 
 class SuiteFormat(unittest.TestCase):
     def test_expect_line_is_removed(self):
-        [(name, source, expected)] = parse_suite("=== add\n-- expect: 3\n1 + 2\n")
-        self.assertEqual((name, source, expected), ("add", "1 + 2\n", "3"))
+        [(name, source, expected, d)] = parse_suite("=== add\n-- expect: 3\n1 + 2\n")
+        self.assertEqual((name, source, expected, d), ("add", "1 + 2\n", "3", {}))
+
+    def test_directives_are_removed(self):
+        [(_, source, _, d)] = parse_suite("=== b\n-- grader: benchmark 10\n1\n")
+        self.assertEqual((source, d), ("1\n", {"benchmark": 10.0}))
 
     def test_crlf_and_no_expectation(self):
         blocks = parse_suite("=== a\r\n-- expect: 1\r\n1\r\n=== b\n2\n")
         self.assertEqual(blocks[0][1], "1\r\n")
-        self.assertEqual(blocks[1], ("b", "2\n", None))
+        self.assertEqual(blocks[1], ("b", "2\n", None, {}))
 
     def test_no_answers_leak(self):
         for t in suite_tests():

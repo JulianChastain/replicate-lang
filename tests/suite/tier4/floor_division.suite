@@ -1,0 +1,42 @@
+=== neg_div_pos
+-- expect: -4
+(0 - 7) // 2
+=== pos_div_neg
+-- expect: -4
+7 // (0 - 2)
+=== neg_div_neg
+-- expect: 3
+(0 - 7) // (0 - 2)
+=== neg_mod_pos
+-- expect: 1
+(0 - 7) % 2
+=== pos_mod_neg
+-- expect: -1
+7 % (0 - 2)
+=== neg_mod_neg
+-- expect: -1
+(0 - 7) % (0 - 2)
+=== exact_negative_division
+-- expect: -3
+(0 - 9) // 3
+=== exact_negative_mod
+-- expect: 0
+(0 - 9) % 3
+=== neg_one_div_big
+-- expect: -1
+(0 - 1) // 1000000000000000000000
+=== neg_one_mod_big
+-- expect: 999999999999999999999
+(0 - 1) % 1000000000000000000000
+=== big_neg_div
+-- expect: -333333333333333333334
+(0 - 1000000000000000000000) // 3
+=== div_mod_identity
+-- expect: True
+let a = 0 - 123456789 in let b = 1000 in (a // b) * b + a % b == a
+=== mod_result_sign_follows_divisor
+-- expect: True
+let m = (0 - 17) % 5 in if m < 0 then False else m < 5
+=== repeated_halving_of_negative
+-- expect: -1
+let rec halve : Int -> Int -> Int = /n -> /k -> if k == 0 then n else halve (n // 2) (k - 1) in halve (0 - 100) 10

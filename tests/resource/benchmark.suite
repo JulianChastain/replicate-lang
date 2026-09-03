@@ -1,0 +1,6 @@
+=== gcd_table
+-- grader: benchmark 10
+let rec gcd : Int -> Int -> Int = /a -> /b -> if b == 0 then a else gcd b (a % b) in
+let rec inner : Int -> Int -> Int = /i -> /j -> if j == 0 then 0 else gcd i j + inner i (j - 1) in
+let rec outer : Int -> Int = /i -> if i == 0 then 0 else inner i 200 + outer (i - 1) in
+outer 200

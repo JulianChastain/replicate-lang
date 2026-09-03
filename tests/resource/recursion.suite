@@ -1,0 +1,26 @@
+=== non_tail_100k
+-- expect: 5000050000
+let rec sum : Int -> Int = /n -> if n == 0 then 0 else n + sum (n - 1) in sum 100000
+=== non_tail_count_100k
+-- expect: 100000
+let rec count : Int -> Int = /n -> if n == 0 then 0 else 1 + count (n - 1) in count 100000
+=== non_tail_through_closures_50k
+-- expect: 50000
+let rec build : Int -> (Int -> Int) = /n -> if n == 0 then (/x -> x) else (let f = build (n - 1) in /x -> f x + 1) in build 50000 0
+=== non_tail_higher_order_100k
+-- expect: 100000
+let rec apply_n : (Int -> Int) -> Int -> Int -> Int =
+  /f -> /n -> /x -> if n == 0 then x else f (apply_n f (n - 1) x)
+in apply_n (/x -> x + 1) 100000 0
+=== tail_loop_500k
+-- expect: 125000250000
+let rec loop : Int -> Int -> Int = /n -> /acc -> if n == 0 then acc else loop (n - 1) (acc + n) in loop 500000 0
+=== tail_loop_bool_500k
+-- expect: True
+let rec even : Int -> Bool = /n -> if n == 0 then True else if n == 1 then False else even (n - 2) in even 500000
+=== tail_call_through_if_300k
+-- expect: 0
+let rec down : Int -> Int = /n -> if n < 1 then 0 else (if n % 2 == 0 then down (n - 1) else down (n - 1)) in down 300000
+=== deep_runtime_error
+-- expect: RuntimeError
+let rec f : Int -> Int = /n -> if n == 0 then 1 // n else 1 + f (n - 1) in f 100000
