@@ -1,0 +1,7 @@
+{
+  "name": "minicore-ts-second",
+  "private": true,
+  "type": "module",
+  "description": "An independent Mini-Core implementation in TypeScript, written from spec/SPEC.md",
+  "engines": { "node": ">=24" }
+}
