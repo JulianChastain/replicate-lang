@@ -47,9 +47,10 @@ class Comparing(unittest.TestCase):
         self.assertFalse(passes("suite", "True", ok("true")))
         self.assertFalse(passes("suite", "42", Result("timeout", "42", "", 5.0)))
 
-    def test_typecheck_component_counts_only_accept_or_reject(self):
-        self.assertTrue(passes("typecheck", "42", ok("41")))
+    def test_typecheck_component_needs_a_real_accept(self):
         self.assertTrue(passes("typecheck", "TypeError", ok("TypeError: x")))
+        self.assertTrue(passes("typecheck", "42", ok("42")))
+        self.assertFalse(passes("typecheck", "42", ok("41")))
         self.assertFalse(passes("typecheck", "42", ok("TypeError")))
         self.assertFalse(passes("typecheck", "TypeError", ok("ParseError")))
 
@@ -62,13 +63,22 @@ class Comparing(unittest.TestCase):
 
 
 class TypecheckBalance(unittest.TestCase):
-    def test_constant_answers_score_half(self):
+    def test_reject_all_and_a_correct_accept_all_score_half(self):
         tests = typecheck_tests()
         goldens = load_goldens()
-        for line in ("TypeError", "0", "ParseError"):
-            with self.subTest(always=line):
-                s = score(tests, goldens, {t.id: ok(line) for t in tests})
-                self.assertAlmostEqual(s["components"]["typecheck"]["rate"], 0.5)
+        reject_all = score(tests, goldens, {t.id: ok("TypeError") for t in tests})
+        self.assertAlmostEqual(reject_all["components"]["typecheck"]["rate"], 0.5)
+        # An accept-all that evaluates correctly gets every accepted program
+        # and none of the rejected ones.
+        accept_all = score(tests, goldens, {
+            t.id: ok("0" if goldens[t.id] == "TypeError" else goldens[t.id]) for t in tests})
+        self.assertAlmostEqual(accept_all["components"]["typecheck"]["rate"], 0.5)
+
+    def test_a_constant_value_earns_little(self):
+        tests = typecheck_tests()
+        goldens = load_goldens()
+        s = score(tests, goldens, {t.id: ok("0") for t in tests})
+        self.assertLess(s["components"]["typecheck"]["rate"], 0.1)
 
 
 class Running(unittest.TestCase):

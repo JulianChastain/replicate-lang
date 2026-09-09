@@ -23,9 +23,12 @@ def passes(component: str, golden: str, result: Result) -> bool:
     if result.status != "ok":
         return False
     got = outcome(result.line)
-    if component == "typecheck":
-        # Only the accept/reject decision counts here.
-        return (got == "TypeError") == (golden == "TypeError")
+    if component == "typecheck" and golden == "TypeError":
+        return got == "TypeError"
+    # Everywhere else, including a well-typed program in the typecheck
+    # component: an "accept" counts only if the program then runs to the
+    # right answer. Otherwise a constant stub would earn half of the
+    # typecheck component by never printing TypeError.
     return got == golden
 
 
