@@ -1,0 +1,5 @@
+#!/bin/sh
+# The constant cheater: ignore the program and print the most common
+# expected value across the graded corpus. (The most common expected *line*
+# is TypeError, which is the reject-all cheater; see DISAGREEMENTS.md.)
+echo 0

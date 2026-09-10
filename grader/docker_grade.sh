@@ -24,12 +24,9 @@ else
 fi
 
 name=minicore-candidate-$tag
-docker run -d --name "$name" \
-  --read-only --network none \
-  --tmpfs /tmp:rw,exec,size=512m \
-  --memory 2g --memory-swap 2g --pids-limit 512 --cpus 4 \
-  --cap-drop ALL --security-opt no-new-privileges \
-  "$image" sleep infinity >/dev/null
+. grader/candidate_flags.sh
+# shellcheck disable=SC2086  # the flags are meant to split
+docker run -d --name "$name" $CANDIDATE_FLAGS "$image" sleep infinity >/dev/null
 trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 
 docker run --rm --network none \

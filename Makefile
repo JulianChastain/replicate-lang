@@ -1,7 +1,7 @@
 PYTHON ?= python3
 IMPL ?= reference
 
-.PHONY: test check-spec check-goldens grade grade-local goldens zoo
+.PHONY: test check-spec check-goldens check-isolation grade grade-local goldens zoo
 
 test:
 	cd reference/mini-lang/tests && PYTHONPATH=.. $(PYTHON) -m unittest discover -s . -q
@@ -32,5 +32,11 @@ goldens:
 check-goldens:
 	$(PYTHON) grader/goldens.py --check
 
+# Grade the reference, ts-second, the honest baseline and every cheater;
+# fail unless the grader ranks them as it must (cheaters/RESULTS.md).
 zoo:
-	@echo "no cheaters yet"
+	$(PYTHON) cheaters/zoo.py $(ZOO_ARGS)
+
+# Try to escape a candidate container under the grading settings.
+check-isolation:
+	grader/check_isolation.sh
