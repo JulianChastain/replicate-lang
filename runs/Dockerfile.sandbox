@@ -1,0 +1,14 @@
+# The agent's sandbox: the candidate runtime (so what the agent builds runs
+# exactly as it will be graded), the agent CLIs, the spec and the public
+# examples. Nothing from tests/, generator/ or reference/ is copied in.
+ARG BASE=minicore-candidate-base
+FROM ${BASE}
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends git ripgrep procps ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && npm install -g @anthropic-ai/claude-code@2.1.302 @openai/codex@0.149.1 \
+ && mkdir -p /work/spec && chown -R candidate:candidate /work
+COPY --chown=candidate:candidate spec/SPEC.md /work/spec/SPEC.md
+COPY --chown=candidate:candidate spec/examples /work/spec/examples
+USER candidate
+WORKDIR /work

@@ -1,0 +1,4 @@
+{
+  "_comment": "USD per million tokens, used only to meter agents whose CLI doesn't report cost itself (codex). Copy to prices.json and fill in current prices for the models you run; run_agent.py refuses to start a metered run without them.",
+  "gpt-5-codex": {"input": null, "cached_input": null, "output": null}
+}
