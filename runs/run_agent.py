@@ -96,16 +96,31 @@ def build_images(agent: str) -> str:
     return sandbox_image
 
 
+def proxy_config_current() -> bool:
+    """Whether the running proxy enforces exactly the config in runs/proxy/."""
+    for name in ("allowlist", "tinyproxy.conf"):
+        live = sh("docker", "exec", PROXY, "cat", f"/etc/tinyproxy/{name}", check=False)
+        with open(os.path.join(HERE, "proxy", name)) as f:
+            if live.returncode != 0 or live.stdout != f.read():
+                return False
+    return True
+
+
 def ensure_network():
     if sh("docker", "network", "inspect", NETWORK, check=False).returncode != 0:
         sh("docker", "network", "create", "--internal", NETWORK)
     running = sh("docker", "ps", "-q", "-f", f"name=^{PROXY}$").stdout.strip()
     # A proxy left running from an older build would enforce an older
-    # allowlist; replace it when its image is not the current one.
-    if running:
-        current = sh("docker", "image", "inspect", "-f", "{{.Id}}", "minicore-proxy").stdout.strip()
-        if sh("docker", "inspect", "-f", "{{.Image}}", PROXY).stdout.strip() != current:
-            running = ""
+    # allowlist; replace it when its config differs from runs/proxy/. Compare
+    # the files, not the image id: rebuilding an unchanged proxy can give a
+    # new id, and replacing the proxy cuts every other run's open API stream.
+    if running and not proxy_config_current():
+        others = [c for c in sh("docker", "network", "inspect", "-f",
+                                "{{range .Containers}}{{.Name}} {{end}}", NETWORK).stdout.split() if c != PROXY]
+        if others:
+            raise SystemExit(f"the running proxy's config differs from runs/proxy/, but {others} still use it; "
+                             "let those runs finish before changing the allowlist")
+        running = ""
     if not running:
         sh("docker", "rm", "-f", PROXY, check=False)
         sh("docker", "run", "-d", "--name", PROXY, "minicore-proxy")
