@@ -49,3 +49,18 @@ That is 24 runs. Set `--cap` before starting, and keep it the same within a cell
     python3 runs/table.py --readme
 
 That command rewrites the results table in the top-level README. If any 2h run scores 100%, the task is too easy: add difficulty before publishing.
+
+## spec-agent
+
+[spec-agent](https://github.com/JulianChastain/spec-agent) is a small agent built on the Vercel AI SDK. It runs through this same harness: the same sandbox contents, proxy, freeze and grade.
+
+    (cd ../spec-agent && npm ci && npm run build)
+    SPEC_AGENT_DIR=../spec-agent python3 runs/run_agent.py spec-agent python 2h 1 \
+        --cap 6.5 --model anthropic:claude-opus-5-5 --tag opus-5-5 [--agent-args '--no-compaction']
+
+- **Sandbox.** `runs/spec-agent/Dockerfile` is the candidate base plus the spec, the examples and the agent bundle (no agent CLIs).
+- **Network.** The proxy allowlist also admits `generativelanguage.googleapis.com`, for Gemini models.
+- **Model and key.** `--model` is `provider:model-id`. The harness passes only that provider's key (`mock:stub` needs none and costs nothing).
+- **Stopping.** The agent stops itself 2 minutes before the time budget and at 97% of `--cap`. The harness's timer and cost meter stay the hard stops. The meter adds up the `costUsd` of each `model_call` event as it arrives.
+- **Run ids.** `--tag` goes into the run id, e.g. `spec-agent-opus-5-5-python-2h-r1`, so different models don't collide.
+- **Parallel runs.** Several runs can go at once, but grades take a lock and go one at a time. The grader's limits are wall-clock limits, and concurrent grades would inflate them. The grade itself is unchanged.

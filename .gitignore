@@ -8,3 +8,4 @@ node_modules/
 out/
 runs/results/selftest-*
 runs/prices.json
+runs/results/spec-agent-mock-*
