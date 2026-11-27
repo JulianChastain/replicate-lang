@@ -59,8 +59,8 @@ That command rewrites the results table in the top-level README. If any 2h run s
         --cap 6.5 --model anthropic:claude-opus-5-5 --tag opus-5-5 [--agent-args '--no-compaction']
 
 - **Sandbox.** `runs/spec-agent/Dockerfile` is the candidate base plus the spec, the examples and the agent bundle (no agent CLIs).
-- **Network.** The proxy allowlist also admits `generativelanguage.googleapis.com`, for Gemini models.
-- **Model and key.** `--model` is `provider:model-id`. The harness passes only that provider's key (`mock:stub` needs none and costs nothing).
+- **Network.** The proxy allowlist also admits `generativelanguage.googleapis.com`, for Gemini models, and `openrouter.ai`, for models routed through OpenRouter.
+- **Model and key.** `--model` is `provider:model-id`. The harness passes only that provider's key (`mock:stub` needs none and costs nothing). `openrouter:<vendor>/<model>` models get `OPENROUTER_API_KEY`, and their cost is OpenRouter's own per-call figure.
 - **Stopping.** The agent stops itself 2 minutes before the time budget and at 97% of `--cap`. The harness's timer and cost meter stay the hard stops. The meter adds up the `costUsd` of each `model_call` event as it arrives.
 - **Run ids.** `--tag` goes into the run id, e.g. `spec-agent-opus-5-5-python-2h-r1`, so different models don't collide.
 - **Parallel runs.** Several runs can go at once, but grades take a lock and go one at a time. The grader's limits are wall-clock limits, and concurrent grades would inflate them. The grade itself is unchanged.

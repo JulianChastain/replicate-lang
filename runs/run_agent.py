@@ -46,7 +46,7 @@ KEYS = {"claude": "ANTHROPIC_API_KEY", "codex": "OPENAI_API_KEY", "selftest": No
 # spec-agent (github.com/JulianChastain/spec-agent) takes --model
 # provider:model-id, so its key depends on the provider.
 SPEC_AGENT_KEYS = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY",
-                   "google": "GOOGLE_GENERATIVE_AI_API_KEY", "mock": None}
+                   "google": "GOOGLE_GENERATIVE_AI_API_KEY", "openrouter": "OPENROUTER_API_KEY", "mock": None}
 # spec-agent stops itself this long before the harness freezes the sandbox,
 # and at this fraction of --cap, so it ends cleanly; the harness's own time
 # limit and cost meter stay the hard stops.
@@ -289,7 +289,9 @@ def main(argv) -> int:
         "agent_args": args.agent_args, "language": args.lang,
         "budget": args.budget, "budget_s": budget_s, "run": args.run, "cap_usd": args.cap,
         "wall_s": round(wall, 1), "cost_usd": round(meter.cost, 4),
-        "cost_source": ("priced per call by spec-agent (src/pricing.ts)" if args.agent == "spec-agent" else
+        "cost_source": ("reported per call by OpenRouter (usage.cost), summed by spec-agent"
+                        if args.agent == "spec-agent" and (args.model or "").startswith("openrouter:") else
+                        "priced per call by spec-agent (src/pricing.ts)" if args.agent == "spec-agent" else
                         "reported by CLI" if meter.reported_cost is not None else
                         ("metered from tokens" if prices else "unknown")),
         "stop_reason": stop_reason, "image": image, "files": files,
